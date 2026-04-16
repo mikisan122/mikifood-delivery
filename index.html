@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>mikiFood — Delivery profesional | Pide en segundos</title>
+  <style>
+    /* ==========================================
+       PROFESSIONAL DELIVERY STYLESHEET
+       Colores principales: naranja vibrante + neutros
+       Flujo claro de 3 pasos: Local → Menú → Resumen
+       ========================================== */
+
+    /* ----- RESET & BASE ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+    }
+
+    :root {
+      --primary: #f15a24;
+      --primary-dark: #c73f0f;
+      --primary-light: #fff0e8;
+      --primary-soft: #fef1ea;
+      --secondary: #2c2c2c;
+      --gray-bg: #fafafc;
+      --card-white: #ffffff;
+      --text-dark: #1e1e2f;
+      --text-muted: #5b6775;
+      --border-light: #edf2f7;
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 12px 28px -8px rgba(0, 0, 0, 0.08);
+      --shadow-hover: 0 18px 32px -12px rgba(0, 0, 0, 0.12);
+      --transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    body {
+      background-color: var(--gray-bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ----- HEADER & STEPS (FLUJO VISUAL) ----- */
+    .header {
+      background: var(--card-white);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(2px);
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .header-top {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-logo {
+      background: var(--primary-light);
+      border-radius: 40px;
+      padding: 6px;
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+    }
+
+    .header-top h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, var(--primary) 0%, #d43f12 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    /* steps - indicador de flujo profesional */
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      background: #ffffff;
+      padding: 0.75rem 1.5rem;
+      border-top: 1px solid var(--border-light);
+      justify-content: center;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .step {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f4f6fa;
+      padding: 0.5rem 1rem;
+      border-radius: 100px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: var(--transition);
+      cursor: default;
+    }
+
+    .step.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 2px 8px rgba(241, 90, 36, 0.2);
+    }
+
+    .step.active .step-ico {
+      filter: brightness(0) invert(1);
+    }
+
+    .step.completed {
+      background: #e9ecef;
+      color: var(--primary-dark);
+    }
+
+    .step-ico {
+      width: 16px;
+      height: 16px;
+      opacity: 0.8;
+    }
+
+    /* ----- MAIN LAYOUT ----- */
+    .main {
+      flex: 1;
+      max-width: 1280px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      width: 100%;
+    }
+
+    .panel {
+      animation: fadeIn 0.25s ease;
+    }
+
+    .panel[hidden] {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ----- FILTROS Y CARDS ----- */
+    .filtros {
+      margin: 1.5rem 0 1.8rem;
+    }
+
+    select {
+      background: var(--card-white);
+      border: 1px solid var(--border-light);
+      padding: 0.7rem 1.2rem;
+      border-radius: 60px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-dark);
+      cursor: pointer;
+      outline: none;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(241, 90, 36, 0.15);
+    }
+
+    .lista-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .card-restaurante {
+      background: var(--card-white);
+      border-radius: 28px;
+      overflow: hidden;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      cursor: pointer;
+    }
+
+    .card-restaurante:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--primary-light);
+    }
+
+    .card-img {
+      height: 140px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .card-content {
+      padding: 1.2rem;
+    }
+
+    .card-content h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .badge-cat {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      padding: 0.2rem 0.8rem;
+      border-radius: 50px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    /* lista platos (menú) */
+    .link-back {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-bottom: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.4rem 0.8rem;
+      border-radius: 40px;
+      transition: var(--transition);
+    }
+
+    .link-back:hover {
+      background: var(--primary-light);
+    }
+
+    .lista-platos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.2rem;
+      list-style: none;
+      margin: 1.5rem 0;
+    }
+
+    .plato-item {
+      background: var(--card-white);
+      border-radius: 24px;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      transition: var(--transition);
+    }
+
+    .plato-info h4 {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .plato-info p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .plato-precio {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .btn-agregar {
+      background: var(--primary-light);
+      border: none;
+      border-radius: 40px;
+      padding: 0.5rem 1rem;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--primary-dark);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-agregar:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* resumen y carrito */
+    .sticky-cta {
+      position: sticky;
+      bottom: 1rem;
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 2rem;
+    }
+
+    .btn-faint {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 0.8rem 1.6rem;
+      border-radius: 60px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-faint:hover {
+      background: #1e1e2a;
+      transform: scale(1.02);
+    }
+
+    .lista-resumen {
+      list-style: none;
+      margin: 1.2rem 0;
+      background: var(--card-white);
+      border-radius: 28px;
+      padding: 0.5rem;
+    }
+
+    .resumen-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.8rem;
+      border-bottom: 1px solid var(--border-light);
+      align-items: center;
+    }
+
+    .total-line {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 1rem 0;
+      text-align: right;
+    }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.7rem 1.4rem;
+      border-radius: 60px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 8px rgba(241, 90, 36, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost-small {
+      background: #f1f3f5;
+      color: var(--text-dark);
+    }
+
+    .btn-ghost-small:hover {
+      background: #e9ecef;
+    }
+
+    .panel-center {
+      text-align: center;
+      max-width: 500px;
+      margin: 3rem auto;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-light);
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .empty-message {
+      padding: 2rem;
+      text-align: center;
+      background: #fff;
+      border-radius: 32px;
+    }
+  </style>
+</head>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "wcoy91cssr");
+</script>
+<body>
+  <header class="header">
+    <div class="header-top">
+      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f15a24'%3E%3Cpath d='M12 2a10 10 0 0 0-7.07 17.07 10 10 0 0 0 14.14 0A10 10 0 0 0 12 2zm0 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm4 12H8v-1.5c0-1.66 1.79-3 4-3s4 1.34 4 3V18z'/%3E%3C/svg%3E" alt="logo" class="header-logo" />
+      <h1>mikiFood</h1>
+    </div>
+    <div class="steps" id="stepIndicator">
+      <span class="step active" data-step="1">📍 1. Local</span>
+      <span class="step" data-step="2">🍽️ 2. Menú</span>
+      <span class="step" data-step="3">🧾 3. Resumen</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- PASO 1: RESTAURANTES -->
+    <section id="step-restaurante" class="panel active">
+      <h2>Elige tu local favorito</h2>
+      <p class="muted">Restaurantes asociados, delivery rápido y profesional</p>
+      <div class="filtros">
+        <label for="filtro-cat" style="margin-right: 12px; font-weight: 500;">🍕 Categoría:</label>
+        <select id="filtro-cat">
+          <option value="todas">Todas</option>
+          <option value="pizza">Pizza & Italiana</option>
+          <option value="asiatica">Asiática & Sushi</option>
+          <option value="hamburguesas">Hamburguesas & BBQ</option>
+          <option value="mexicana">Mexicana</option>
+        </select>
+      </div>
+      <ul id="lista-restaurantes" class="lista-cards"></ul>
+    </section>
+
+    <!-- PASO 2: MENÚ / PLATOS -->
+    <section id="step-productos" class="panel" hidden>
+      <button type="button" class="link-back" id="btn-volver-rest">← Volver a restaurantes</button>
+      <h2 id="titulo-restaurante">Menú · </h2>
+      <ul id="lista-platos" class="lista-platos"></ul>
+      <div class="sticky-cta">
+        <button type="button" id="btn-carrito" class="btn-faint">🛒 Ver pedido y resumen</button>
+      </div>
+    </section>
+
+    <!-- PASO 3: RESUMEN + CARRITO -->
+    <section id="step-resumen" class="panel" hidden>
+      <h2>📋 Tu pedido</h2>
+      <p class="muted">Revisa los productos antes de confirmar</p>
+      <ul id="lista-resumen" class="lista-resumen"></ul>
+      <div id="resumen-vacio" class="empty-message muted" style="display: none;">Aún no has agregado nada. Ve al menú.</div>
+      <p class="total-line">Total: <strong id="total-delivery">0.00 €</strong></p>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost-small" id="btn-seguir-comprando">➕ Seguir agregando</button>
+        <button type="button" id="btn-comprar" class="btn btn-primary">✅ Confirmar pedido</button>
+      </div>
+    </section>
+
+    <!-- PASO 4: CONFIRMACIÓN -->
+    <section id="step-confirmacion" class="panel panel-center" hidden>
+      <div style="background: white; padding: 2rem; border-radius: 48px; box-shadow: var(--shadow-md);">
+        <h2 style="color: var(--primary);">🎉 Pedido enviado</h2>
+        <p id="msg-confirm" style="margin: 1rem 0;">Tu comida llegará en 25-35 min. ¡Gracias!</p>
+        <button type="button" class="btn btn-primary" id="btn-nuevo">🔄 Hacer nuevo pedido</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <small>mikiFood — Delivery profesional | tiempos estimados</small>
+  </footer>
+
+  <script>
+    // ======================== DATA PROFESIONAL =======================
+    const RESTAURANTES = [
+      { id: 1, nombre: "Pizza Central", categoria: "pizza", imagen: "🍕", desc: "Masa artesanal, horneadas en piedra" },
+      { id: 2, nombre: "Sushi Wok", categoria: "asiatica", imagen: "🍣", desc: "Sushi fresco y rollos especiales" },
+      { id: 3, nombre: "The Burger House", categoria: "hamburguesas", imagen: "🍔", desc: "Angus beef, pan brioche" },
+      { id: 4, nombre: "Taco Loco", categoria: "mexicana", imagen: "🌮", desc: "Tacos, burritos y mucho sabor" },
+      { id: 5, nombre: "Pepperoni's", categoria: "pizza", imagen: "🍕", desc: "Pizza estilo NY" },
+      { id: 6, nombre: "Ramen & Co", categoria: "asiatica", imagen: "🍜", desc: "Ramen auténtico" }
+    ];
+
+    const PLATOS_POR_RESTAURANTE = {
+      1: [{ id: 101, nombre: "Margherita", precio: 9.90, desc: "Tomate, mozzarella, albahaca" },
+          { id: 102, nombre: "Pepperoni", precio: 12.90, desc: "Doble pepperoni y queso" },
+          { id: 103, nombre: "Cuatro Quesos", precio: 11.90, desc: "Gorgonzola, parmesano, mozzarella, cheddar" }],
+      2: [{ id: 201, nombre: "California Roll", precio: 13.50, desc: "Cangrejo, aguacate, pepino" },
+          { id: 202, nombre: "Sashimi Mix", precio: 18.90, desc: "Salmón, atún, pez blanco" },
+          { id: 203, nombre: "Temaki Especial", precio: 7.90, desc: "Salmón y queso crema" }],
+      3: [{ id: 301, nombre: "Clásica Burger", precio: 10.90, desc: "Carne, lechuga, tomate, cheddar" },
+          { id: 302, nombre: "BBQ Bacon", precio: 13.90, desc: "Salsa BBQ, tocino crujiente" },
+          { id: 303, nombre: "Doble Cheese", precio: 14.50, desc: "Doble carne, doble queso" }],
+      4: [{ id: 401, nombre: "Tacos al Pastor", precio: 9.90, desc: "3 tacos con piña y cilantro" },
+          { id: 402, nombre: "Burrito Supreme", precio: 11.90, desc: "Arroz, frijoles, carne, guacamole" },
+          { id: 403, nombre: "Quesadilla", precio: 8.50, desc: "Queso fundido con pollo" }],
+      5: [{ id: 501, nombre: "Pizza Diabla", precio: 13.90, desc: "Salame picante, jalapeños" },
+          { id: 502, nombre: "Hawaiana", precio: 12.90, desc: "Jamón, piña" }],
+      6: [{ id: 601, nombre: "Tonkotsu Ramen", precio: 14.90, desc: "Caldo de cerdo, cerdo chashu" },
+          { id: 602, nombre: "Gyozas", precio: 6.90, desc: "5 uds. de pollo/verduras" }]
+    };
+
+    // Estado del flujo
+    let currentStep = 1;            // 1:restaurante, 2:menu, 3:resumen, 4:confirm
+    let selectedRestaurantId = null;
+    let selectedRestaurantName = "";
+    let cart = []; // { idPlato, nombre, precio, restauranteId }
+
+    // DOM Elements
+    const stepRestaurante = document.getElementById("step-restaurante");
+    const stepProductos = document.getElementById("step-productos");
+    const stepResumen = document.getElementById("step-resumen");
+    const stepConfirmacion = document.getElementById("step-confirmacion");
+    const listaRestaurantesEl = document.getElementById("lista-restaurantes");
+    const filtroCat = document.getElementById("filtro-cat");
+    const tituloRestaurante = document.getElementById("titulo-restaurante");
+    const listaPlatos = document.getElementById("lista-platos");
+    const btnVolverRest = document.getElementById("btn-volver-rest");
+    const btnCarrito = document.getElementById("btn-carrito");
+    const listaResumen = document.getElementById("lista-resumen");
+    const totalDeliverySpan = document.getElementById("total-delivery");
+    const resumenVacioDiv = document.getElementById("resumen-vacio");
+    const btnSeguirComprando = document.getElementById("btn-seguir-comprando");
+    const btnComprar = document.getElementById("btn-comprar");
+    const btnNuevo = document.getElementById("btn-nuevo");
+    const stepIndicators = document.querySelectorAll("#stepIndicator .step");
+
+    // Helper: actualizar pasos visuales
+    function updateStepsUI() {
+      stepIndicators.forEach((el, idx) => {
+        const stepNum = idx + 1;
+        el.classList.remove("active", "completed");
+        if (stepNum === currentStep) el.classList.add("active");
+        else if (stepNum < currentStep) el.classList.add("completed");
+      });
+    }
+
+    function showStep(step) {
+      stepRestaurante.hidden = true;
+      stepProductos.hidden = true;
+      stepResumen.hidden = true;
+      stepConfirmacion.hidden = true;
+      if (step === 1) stepRestaurante.hidden = false;
+      if (step === 2) stepProductos.hidden = false;
+      if (step === 3) stepResumen.hidden = false;
+      if (step === 4) stepConfirmacion.hidden = false;
+      currentStep = step;
+      updateStepsUI();
+    }
+
+    // Render restaurantes con filtro
+    function renderRestaurantes() {
+      const filtro = filtroCat.value;
+      let filtered = [...RESTAURANTES];
+      if (filtro !== "todas") filtered = filtered.filter(r => r.categoria === filtro);
+      if (filtered.length === 0) {
+        listaRestaurantesEl.innerHTML = `<div class="empty-message">No hay restaurantes en esta categoría</div>`;
+        return;
+      }
+      listaRestaurantesEl.innerHTML = filtered.map(rest => `
+        <li class="card-restaurante" data-id="${rest.id}">
+          <div class="card-img" style="background: linear-gradient(145deg, #fef3e8, #fff2e8); font-size: 3rem; display: flex; align-items: center; justify-content: center;">${rest.imagen}</div>
+          <div class="card-content">
+            <h3>${rest.nombre}</h3>
+            <p class="muted" style="margin: 6px 0">${rest.desc}</p>
+            <span class="badge-cat">${rest.categoria}</span>
+          </div>
+        </li>
+      `).join("");
+      document.querySelectorAll(".card-restaurante").forEach(card => {
+        card.addEventListener("click", (e) => {
+          const id = parseInt(card.dataset.id);
+          seleccionarRestaurante(id);
+        });
+      });
+    }
+
+    function seleccionarRestaurante(id) {
+      const rest = RESTAURANTES.find(r => r.id === id);
+      if (!rest) return;
+      selectedRestaurantId = id;
+      selectedRestaurantName = rest.nombre;
+      tituloRestaurante.innerText = `Menú · ${selectedRestaurantName}`;
+      renderPlatos(id);
+      showStep(2);
+    }
+
+    function renderPlatos(restId) {
+      const platos = PLATOS_POR_RESTAURANTE[restId] || [];
+      if (platos.length === 0) {
+        listaPlatos.innerHTML = `<div class="empty-message">No hay productos disponibles</div>`;
+        return;
+      }
+      listaPlatos.innerHTML = platos.map(plato => `
+        <li class="plato-item" data-plato-id="${plato.id}">
+          <div class="plato-info">
+            <h4>${plato.nombre}</h4>
+            <p>${plato.desc}</p>
+            <span class="plato-precio">${plato.precio.toFixed(2)} €</span>
+          </div>
+          <button class="btn-agregar" data-id="${plato.id}" data-nombre="${plato.nombre}" data-precio="${plato.precio}">Agregar</button>
+        </li>
+      `).join("");
+      document.querySelectorAll(".btn-agregar").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idPlato = parseInt(btn.dataset.id);
+          const nombre = btn.dataset.nombre;
+          const precio = parseFloat(btn.dataset.precio);
+          agregarAlCarrito(idPlato, nombre, precio);
+          // feedback visual pequeño
+          btn.innerText = "✓ Agregado";
+          setTimeout(() => { btn.innerText = "Agregar"; }, 800);
+        });
+      });
+    }
+
+    function agregarAlCarrito(idPlato, nombre, precio) {
+      cart.push({ idPlato, nombre, precio, restauranteId: selectedRestaurantId, restauranteNombre: selectedRestaurantName });
+      // Mostrar notificación simple
+      const toastMsg = document.createElement("div");
+      toastMsg.innerText = `➕ ${nombre} agregado`;
+      toastMsg.style.position = "fixed";
+      toastMsg.style.bottom = "20px";
+      toastMsg.style.right = "20px";
+      toastMsg.style.backgroundColor = "var(--primary)";
+      toastMsg.style.color = "white";
+      toastMsg.style.padding = "10px 18px";
+      toastMsg.style.borderRadius = "40px";
+      toastMsg.style.fontWeight = "500";
+      toastMsg.style.zIndex = "999";
+      toastMsg.style.boxShadow = "0 4px 12px rgba(0,0,0,0.2)";
+      document.body.appendChild(toastMsg);
+      setTimeout(() => toastMsg.remove(), 1500);
+    }
+
+    function renderResumen() {
+      if (cart.length === 0) {
+        listaResumen.innerHTML = "";
+        resumenVacioDiv.style.display = "block";
+        totalDeliverySpan.innerText = "0.00 €";
+        return;
+      }
+      resumenVacioDiv.style.display = "none";
+      let total = 0;
+      listaResumen.innerHTML = cart.map((item, idx) => {
+        total += item.precio;
+        return `<li class="resumen-item">
+          <span><strong>${item.nombre}</strong> <span style="color:var(--text-muted); font-size:0.8rem;">(${item.restauranteNombre})</span></span>
+          <span>${item.precio.toFixed(2)} € <button class="btn-remove" data-index="${idx}" style="background: none; border:none; color:#c73f0f; margin-left: 10px; cursor:pointer;">🗑️</button></span>
+        </li>`;
+      }).join("");
+      totalDeliverySpan.innerText = `${total.toFixed(2)} €`;
+      document.querySelectorAll(".btn-remove").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const idx = parseInt(btn.dataset.index);
+          cart.splice(idx, 1);
+          renderResumen();
+          if (cart.length === 0 && currentStep === 3) renderResumen();
+        });
+      });
+    }
+
+    // Eventos flujo
+    btnVolverRest.addEventListener("click", () => {
+      showStep(1);
+      renderRestaurantes();
+    });
+
+    btnCarrito.addEventListener("click", () => {
+      renderResumen();
+      showStep(3);
+    });
+
+    btnSeguirComprando.addEventListener("click", () => {
+      if (selectedRestaurantId) {
+        showStep(2);
+        renderPlatos(selectedRestaurantId);
+      } else {
+        showStep(1);
+        renderRestaurantes();
+      }
+    });
+
+    btnComprar.addEventListener("click", () => {
+      if (cart.length === 0) {
+        alert("❌ No has agregado productos. Agrega algo al pedido.");
+        return;
+      }
+      // Confirmación final
+      document.getElementById("msg-confirm").innerHTML = `✅ Pedido confirmado - Total: ${totalDeliverySpan.innerText}<br>Llegará en 25-35 min.`;
+      showStep(4);
+    });
+
+    btnNuevo.addEventListener("click", () => {
+      cart = [];
+      selectedRestaurantId = null;
+      selectedRestaurantName = "";
+      renderRestaurantes();
+      showStep(1);
+      filtroCat.value = "todas";
+      renderRestaurantes();
+    });
+
+    filtroCat.addEventListener("change", () => renderRestaurantes());
+
+    // inicializar
+    renderRestaurantes();
+    updateStepsUI();
+  </script>
+</body>
+</html>
